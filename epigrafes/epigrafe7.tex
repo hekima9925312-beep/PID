@@ -1,0 +1,201 @@
+\Epigrafe{Diseño e Implementación de los Mecanismos de Almacenamiento, Procesamiento y Transmisión de Datos}{%
+El diseño de los mecanismos de almacenamiento, procesamiento y transmisión de datos constituye un componente esencial en la arquitectura del módulo backend para adquisición de datos en impresión 3D, debido a que la eficacia del sistema depende directamente de la capacidad para gestionar los flujos de telemetría generados por las impresoras 3D en tiempo real. La correcta estructuración de estos mecanismos garantiza la coherencia, integridad y trazabilidad completa de los datos en cada una de las etapas del ciclo de vida de una impresión.
+}
+
+\chapter{Diseño e Implementación de los Mecanismos de Almacenamiento, Procesamiento y Transmisión de Datos}
+\setcounter{section}{0}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Diseño del Mecanismo de Almacenamiento de Datos}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+El sistema adopta una arquitectura moderna basada en el uso de \textbf{MongoDB} como sistema de base de datos NoSQL orientado a documentos. MongoDB ofrece un modelo de datos flexible que permite almacenar información semiestructurada y variable, lo cual es ideal para los datos de telemetría de impresión 3D que pueden provenir de diferentes firmware (Marlin, Klipper, etc.) con estructuras ligeramente distintas. Su capacidad para escalar horizontalmente y manejar grandes volúmenes de datos en tiempo real resulta especialmente pertinente para entornos donde múltiples impresoras envían datos simultáneamente.
+
+Los datos almacenados se organizan en dos colecciones principales:
+
+\begin{itemize}
+    \item \textbf{PrintJobs}: Almacena los metadatos y contexto de cada trabajo de impresión (identificador, nombre de archivo, estado, fechas de inicio/fin, impresora asociada).
+    \item \textbf{TelemetryData}: Contiene todos los puntos de telemetría generados durante las impresiones, cada uno vinculado a un \texttt{printJobId}. Los campos incluyen: timestamp, temperaturas (hotend, bed), posición de ejes, velocidades, estado del firmware y otros sensores.
+\end{itemize}
+
+Para garantizar la eficiencia en las consultas, se implementan índices optimizados en campos críticos como \texttt{printJobId}, \texttt{timestamp} y \texttt{printerId}. La validación de esquema se realiza mediante Mongoose en Node.js, asegurando la integridad de los datos antes de su persistencia.
+
+\begin{center}
+\textbf{[INSERTAR FIGURA: Diagrama del Modelo de Datos en MongoDB]}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Diseño del Mecanismo de Procesamiento de Datos}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+El procesamiento de datos en el backend se fundamenta en una arquitectura en capas implementada con \textbf{NestJS}, que separa claramente las responsabilidades entre controladores, servicios y repositorios. Estos procesos incluyen:
+
+\begin{itemize}
+    \item \textbf{Validación de entrada}: Cada petición a la API es validada mediante DTOs (Data Transfer Objects) y Pipes de NestJS, verificando tipos, formatos y rangos de valores (ej: temperaturas dentro de límites físicos).
+    \item \textbf{Ingesta de telemetría}: El servicio \texttt{DataIngestionService} recibe los datos, los asocia al trabajo de impresión activo correspondiente y los prepara para su almacenamiento.
+    \item \textbf{Cálculos en tiempo real}: Se implementan cálculos derivados, como el progreso porcentual de la impresión basado en la posición Z, y detección de anomalías (ej: temperaturas fuera de rango).
+    \item \textbf{Gestión de estado}: El servicio \texttt{PrintJobService} orquesta el ciclo de vida completo de un trabajo de impresión, desde su creación hasta su finalización, actualizando su estado consistentemente.
+\end{itemize}
+
+La implementación sigue el patrón de diseño \textbf{Repositorio} para abstraer el acceso a la base de datos, haciendo el código más testeable y mantenible. Para operaciones de lectura, se implementan consultas optimizadas con paginación y filtrado, permitiendo recuperar eficientemente grandes series temporales de datos.
+
+\begin{center}
+\textbf{[INSERTAR FIGURA: Diagrama de Secuencia del Procesamiento de Datos]}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Diseño del Mecanismo de Transmisión de Datos}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+La transmisión de datos se realiza mediante una \textbf{API RESTful} diseñada siguiendo las mejores prácticas de desarrollo de APIs. El backend, construido con \textbf{Express.js} sobre \textbf{Node.js}, expone endpoints HTTPS seguros que siguen una convención de nomenclatura consistente:
+
+\begin{itemize}
+    \item \texttt{POST /api/v1/print-jobs}: Para registrar nuevos trabajos de impresión.
+    \item \texttt{POST /api/v1/telemetry}: Para enviar datos de telemetría.
+    \item \texttt{GET /api/v1/print-jobs}: Para consultar trabajos históricos.
+    \item \texttt{GET /api/v1/print-jobs/{id}/telemetry}: Para obtener los datos de un trabajo específico.
+\end{itemize}
+
+Cada endpoint implementa autenticación mediante API Keys, donde cada impresora o agente tiene una clave única que debe incluirse en el header \texttt{X-API-Key}. Las respuestas siguen un formato JSON estandarizado, con códigos HTTP apropiados (200 para éxito, 400 para errores del cliente, 500 para errores del servidor).
+
+Para garantizar la confiabilidad en entornos con conectividad intermitente, el agente en la impresora implementa un mecanismo de reintento con backoff exponencial, almacenando temporalmente los datos en caso de fallo de red antes de reenviarlos.
+
+\begin{center}
+\textbf{[INSERTAR FIGURA: Diagrama de Flujo de Transmisión de Datos]}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Implementación de los Mecanismos y Ejemplos de Código}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+La implementación técnica utiliza TypeScript para garantizar tipado estático y mayor robustez. A continuación se muestran ejemplos representativos de la implementación:
+
+\subsection{Ejemplo 1: Esquema de Datos en Mongoose}
+
+\begin{verbatim}
+// print-job.schema.ts
+import { Schema, Document } from 'mongoose';
+
+export interface PrintJob extends Document {
+  printerId: string;
+  filename: string;
+  status: 'pending' | 'printing' | 'completed' | 'failed';
+  startTime: Date;
+  endTime?: Date;
+  estimatedDuration: number;
+}
+
+export const PrintJobSchema = new Schema<PrintJob>({
+  printerId: { type: String, required: true, index: true },
+  filename: { type: String, required: true },
+  status: { 
+    type: String, 
+    enum: ['pending', 'printing', 'completed', 'failed'],
+    default: 'pending'
+  },
+  startTime: { type: Date, default: Date.now },
+  endTime: { type: Date },
+  estimatedDuration: { type: Number, required: true }
+}, { timestamps: true });
+\end{verbatim}
+
+\subsection{Ejemplo 2: Servicio de Ingesta de Datos}
+
+\begin{verbatim}
+// data-ingestion.service.ts
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { TelemetryData } from './telemetry-data.schema';
+
+@Injectable()
+export class DataIngestionService {
+  constructor(
+    @InjectModel(TelemetryData.name) 
+    private telemetryModel: Model<TelemetryData>
+  ) {}
+
+  async ingestTelemetry(data: TelemetryDTO): Promise<TelemetryData> {
+    // Validación y transformación
+    const telemetryDoc = new this.telemetryModel({
+      ...data,
+      timestamp: new Date(data.timestamp)
+    });
+    
+    // Persistencia
+    return await telemetryDoc.save();
+  }
+}
+\end{verbatim}
+
+\subsection{Ejemplo 3: Endpoint REST para Telemetría}
+
+\begin{verbatim}
+// telemetry.controller.ts
+import { Controller, Post, Body, Headers, HttpCode } from '@nestjs/common';
+import { DataIngestionService } from './data-ingestion.service';
+import { TelemetryDTO } from './telemetry.dto';
+
+@Controller('api/v1')
+export class TelemetryController {
+  constructor(private ingestionService: DataIngestionService) {}
+
+  @Post('telemetry')
+  @HttpCode(201)
+  async receiveTelemetry(
+    @Body() telemetryData: TelemetryDTO,
+    @Headers('X-API-Key') apiKey: string
+  ) {
+    // Validar API Key
+    await this.authService.validateApiKey(apiKey);
+    
+    // Procesar datos
+    const result = await this.ingestionService.ingestTelemetry(telemetryData);
+    
+    return {
+      success: true,
+      message: 'Telemetry data received',
+      data: { id: result._id }
+    };
+  }
+}
+\end{verbatim}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Interfaces Gráficas de Usuario de la Solución Propuesta}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Para complementar el backend, se desarrolló una interfaz web de monitoreo construida con \textbf{React} y \textbf{Chart.js} que consume la API REST del backend. Esta interfaz permite:
+
+\begin{itemize}
+    \item \textbf{Panel de control principal}: Visualización en tiempo real de las impresoras activas con sus estados actuales (temperaturas, progreso).
+    \item \textbf{Historial de impresiones}: Tabla con filtros para buscar y explorar trabajos históricos.
+    \item \textbf{Detalle de impresión}: Gráficos interactivos que muestran la evolución temporal de todas las variables de telemetría durante una impresión específica.
+    \item \textbf{Panel de administración}: Para gestionar las API Keys y configurar parámetros del sistema.
+\end{itemize}
+
+La interfaz sigue principios de diseño responsive y se comunica con el backend mediante llamadas HTTP, actualizando los datos en tiempo real mediante polling inteligente o WebSockets para los datos más críticos.
+
+\begin{center}
+\textbf{[INSERTAR FIGURA: Panel de Control Principal con Impresoras Activas]}
+
+\textbf{[INSERTAR FIGURA: Detalle de Impresión con Gráficos de Telemetría]}
+
+\textbf{[INSERTAR FIGURA: Historial de Trabajos de Impresión con Filtros]}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Flujo General del Sistema}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+El flujo completo del sistema puede resumirse en los siguientes pasos:
+
+\begin{enumerate}
+    \item \textbf{Registro de trabajo}: El agente de la impresora envía una petición POST a \texttt{/api/v1/print-jobs} para registrar un nuevo trabajo.
+    \item \textbf{Envío de telemetría}: Periódicamente (ej: cada 5 segundos), el agente envía datos al endpoint \texttt{/api/v1/telemetry}.
+    \item \textbf{Procesamiento en backend}: Los datos son validados, procesados y almacenados en MongoDB.
+    \item \textbf{Consulta y visualización}: Los usuarios acceden a la interfaz web, que consulta la API para obtener datos históricos y en tiempo real.
+    \item \textbf{Finalización}: Al terminar la impresión, el agente actualiza el estado del trabajo a "completado" o "fallado".
+\end{enumerate}
+
+Este diseño integral de los mecanismos de almacenamiento, procesamiento y transmisión permite que el sistema proporcione una solución robusta, confiable y escalable para la adquisición y gestión de datos en impresión 3D, mejorando significativamente la trazabilidad y capacidad de análisis en entornos con recursos limitados.

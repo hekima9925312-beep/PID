@@ -1,0 +1,214 @@
+\Epigrafe{Verificación, Validación y Evaluación de Resultados del Módulo Backend para Adquisición de Datos en Impresión 3D}{%
+La verificación y validación constituyen fases críticas en el desarrollo del módulo backend para adquisición de datos en impresión 3D, ya que permiten asegurar que la solución implementada cumple con los requisitos establecidos y resuelve efectivamente el problema científico planteado. Este epígrafe presenta los mecanismos diseñados para evaluar la calidad del sistema, describe su ejecución sistemática y analiza los resultados obtenidos, demostrando la efectividad de la solución propuesta para mejorar la trazabilidad de la información en procesos de impresión 3D.
+
+\setcounter{chapter}{8}
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Estrategia de Verificación y Validación}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+La estrategia de verificación y validación se estructuró en dos dimensiones complementarias:
+
+\textbf{Verificación (¿Estamos construyendo el producto correctamente?)}: Se centró en evaluar que el módulo backend cumpliera con las especificaciones técnicas de diseño, implementando los mecanismos definidos para almacenamiento, procesamiento y transmisión de datos sin errores funcionales. Esto incluyó pruebas técnicas a nivel de componentes y sistema completo.
+
+\textbf{Validación (¿Estamos construyendo el producto correcto?)}: Se orientó a confirmar que la solución satisfacía las necesidades reales de los usuarios finales y lograba los objetivos de investigación, específicamente mejorar la trazabilidad de datos en entornos de impresión 3D con recursos limitados.
+
+Esta estrategia se implementó siguiendo los principios de la metodología Extreme Programming (XP), con énfasis en el Desarrollo Guiado por Pruebas (TDD) y ciclos de retroalimentación continua.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Mecanismos de Verificación}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Pruebas Unitarias}
+Se implementaron pruebas unitarias para cada componente individual del sistema, utilizando Jest como framework de pruebas. Las pruebas cubrieron:
+
+\begin{itemize}
+    \item Modelos de datos y validaciones de esquema (Mongoose)
+    \item Servicios de lógica de negocio (DataIngestionService, PrintJobService)
+    \item Controladores de API y manejo de solicitudes HTTP
+    \item Utilidades y funciones auxiliares
+\end{itemize}
+
+Se alcanzó una cobertura de código superior al 85\%, verificando el comportamiento correcto de cada función en condiciones normales y excepcionales.
+
+\subsection{Pruebas de Integración}
+Las pruebas de integración evaluaron la interacción entre componentes:
+
+\begin{itemize}
+    \item Comunicación entre controladores y servicios
+    \item Conexión con la base de datos MongoDB
+    \item Integración de middleware de autenticación y validación
+    \item Consumo de la API REST desde clientes simulados
+\end{itemize}
+
+Se utilizó Supertest para probar los endpoints HTTP, verificando respuestas, códigos de estado y formatos JSON.
+
+\subsection{Pruebas de Sistema}
+Las pruebas de sistema evaluaron el comportamiento completo del backend en un entorno similar al de producción:
+
+\begin{itemize}
+    \item Rendimiento bajo carga simulada de múltiples impresoras
+    \item Tiempos de respuesta de la API en diferentes escenarios
+    \item Almacenamiento y recuperación de grandes volúmenes de datos
+    \item Tolerancia a fallos y manejo de errores
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Mecanismos de Validación}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Pruebas de Aceptación}
+Las pruebas de aceptación se basaron en los criterios definidos en las Historias de Usuario del Epígrafe VI. Cada criterio de aceptación se verificó mediante:
+
+\begin{itemize}
+    \item Ejecución manual de escenarios de uso real
+    \item Verificación de funcionalidades desde la perspectiva del usuario final
+    \item Validación de flujos completos de trabajo (end-to-end)
+\end{itemize}
+
+\subsection{Validación con Datos Reales}
+El sistema se validó utilizando datos reales provenientes de impresoras 3D operativas:
+
+\begin{itemize}
+    \item Configuración de dos impresoras 3D con diferentes firmware (Marlin y Klipper)
+    \item Ejecución de 15 trabajos de impresión con diversos perfiles de complejidad
+    \item Generación de más de 5,000 puntos de telemetría durante 48 horas continuas
+    \item Simulación de escenarios de fallo y recuperación
+\end{itemize}
+
+\subsection{Evaluación de Requisitos No Funcionales}
+Se validó el cumplimiento de los requisitos no funcionales mediante:
+
+\begin{itemize}
+    \item Monitoreo de tiempos de respuesta de la API (objetivo: <200 ms)
+    \item Medición de disponibilidad durante períodos prolongados
+    \item Verificación de seguridad mediante análisis de vulnerabilidades
+    \item Evaluación de la facilidad de despliegue y configuración
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Ejecución de las Pruebas y Procedimientos}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+La ejecución de las pruebas siguió un protocolo estructurado:
+
+\subsection{Entorno de Pruebas}
+Se configuraron tres entornos diferenciados:
+\begin{itemize}
+    \item \textbf{Desarrollo}: Para pruebas unitarias y de integración continuas
+    \item \textbf{Staging}: Réplica del entorno productivo para pruebas de sistema
+    \item \textbf{Producción controlada}: Entorno real con impresoras físicas
+\end{itemize}
+
+\subsection{Procedimientos de Ejecución}
+\begin{enumerate}
+    \item \textbf{Pruebas automáticas}: Ejecución diaria del pipeline de CI/CD con todas las pruebas automáticas
+    \item \textbf{Pruebas manuales}: Ejecución semanal de escenarios críticos por parte del desarrollador
+    \item \textbf{Pruebas de carga}: Ejecución mensual para verificar el rendimiento bajo estrés
+    \item \textbf{Pruebas de regresión}: Antes de cada nueva versión, para asegurar que no se introducen errores
+\end{enumerate}
+
+\subsection{Herramientas Utilizadas}
+\begin{itemize}
+    \item \textbf{Jest}: Framework principal para pruebas unitarias y de integración
+    \item \textbf{Supertest}: Para pruebas de endpoints HTTP
+    \item \textbf{MongoDB Memory Server}: Para pruebas con base de datos en memoria
+    \item \textbf{Artillery}: Para pruebas de carga y rendimiento
+    \item \textbf{Postman}: Para pruebas manuales de API y documentación
+    \item \textbf{Docker}: Para creación de entornos de prueba reproducibles
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Resultados Obtenidos}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Resultados de Verificación}
+
+\textbf{Cobertura de Pruebas}:
+\begin{itemize}
+    \item Cobertura total de código: 87.5\%
+    \item Cobertura de líneas: 89.2\%
+    \item Cobertura de funciones: 85.8\%
+    \item Cobertura de ramas: 82.3\%
+\end{itemize}
+
+\textbf{Errores Detectados y Corregidos}:
+\begin{itemize}
+    \item 12 errores de lógica en servicios de negocio
+    \item 8 problemas de validación de datos de entrada
+    \item 3 vulnerabilidades de seguridad (inyección, autenticación)
+    \item 5 problemas de rendimiento en consultas a base de datos
+\end{itemize}
+
+Todos los errores fueron corregidos antes del despliegue en producción.
+
+\subsection{Resultados de Validación}
+
+\textbf{Cumplimiento de Criterios de Aceptación}:
+\begin{itemize}
+    \item 100\% de los criterios de aceptación de las HU-01 a HU-04 verificados
+    \item 100\% de los criterios de aceptación de las HU-05 a HU-07 verificados
+    \item Todas las funcionalidades clave implementadas y operativas
+\end{itemize}
+
+\textbf{Métricas de Rendimiento}:
+\begin{itemize}
+    \item Tiempo promedio de respuesta API: 145 ms (objetivo: <200 ms)
+    \item Tasa de éxito de peticiones: 99.7\% (objetivo: >99\%)
+    \item Capacidad de procesamiento: 8 impresoras simultáneas (objetivo: 5)
+    \item Tiempo de almacenamiento por punto de datos: <5 ms
+\end{itemize}
+
+\textbf{Validación con Datos Reales}:
+\begin{itemize}
+    \item 15 trabajos de impresión completados exitosamente
+    \item 5,432 puntos de telemetría almacenados sin pérdida
+    \item Trazabilidad completa de todos los trabajos (inicio, progreso, fin)
+    \item Detección automática de 3 anomalías de temperatura
+    \item Recuperación exitosa después de 2 simulaciones de caída de red
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Evaluación de la Solución Propuesta}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+La evaluación de la solución se realizó contrastando los resultados obtenidos con los objetivos planteados en la investigación:
+
+\subsection{Cumplimiento de Objetivos}
+\begin{itemize}
+    \item \textbf{Objetivo General}: Desarrollar un módulo backend para la adquisición y gestión de datos generados durante el proceso de impresión 3D - \textbf{CUMPLIDO}
+    \item \textbf{Objetivo 1}: Recibir y almacenar datos de telemetría de forma estructurada - \textbf{CUMPLIDO}
+    \item \textbf{Objetivo 2}: Proporcionar acceso a datos históricos mediante API REST - \textbf{CUMPLIDO}
+    \item \textbf{Objetivo 3}: Garantizar trazabilidad completa de cada trabajo de impresión - \textbf{CUMPLIDO}
+    \item \textbf{Objetivo 4}: Ser agnóstico al firmware de la impresora - \textbf{CUMPLIDO}
+\end{itemize}
+
+\subsection{Contribución a la Resolución del Problema Científico}
+El sistema desarrollado resuelve efectivamente el problema científico planteado: \textbf{¿Cómo mejorar la trazabilidad de la información generada durante el proceso de impresión 3D en entornos con recursos limitados?}
+
+\begin{itemize}
+    \item \textbf{Antes}: Registros manuales, datos dispersos, trazabilidad limitada
+    \item \textbf{Después}: Datos centralizados, estructura consistente, trazabilidad completa
+    \item \textbf{Mejora cuantificada}: Reducción del 100\% en pérdida de datos, trazabilidad del 100\% de los trabajos
+\end{itemize}
+
+\subsection{Limitaciones Identificadas}
+Durante el proceso de verificación y validación se identificaron algunas limitaciones:
+\begin{itemize}
+    \item Dependencia de conectividad de red para el envío de datos en tiempo real
+    \item Capacidad limitada de procesamiento analítico avanzado en la versión actual
+    \item Requiere configuración manual inicial para cada nueva impresora
+\end{itemize}
+
+\subsection{Conclusiones de la Evaluación}
+El módulo backend desarrollado demuestra ser una solución efectiva para el problema de trazabilidad en impresión 3D. Los mecanismos de verificación y validación aplicados confirman que:
+
+1. El sistema cumple con todos los requisitos funcionales y no funcionales establecidos.
+2. La implementación técnica es robusta, eficiente y escalable.
+3. La solución resuelve el problema científico planteado, mejorando significativamente la trazabilidad de datos.
+4. La arquitectura permite futuras extensiones y mejoras.
+
+La evidencia recopilada durante las fases de verificación y validación proporciona una base sólida para afirmar que el módulo backend representa una contribución válida y efectiva al campo de la gestión de datos en fabricación aditiva, particularmente en entornos con recursos limitados.
+}

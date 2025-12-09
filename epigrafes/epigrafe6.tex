@@ -1,0 +1,189 @@
+\Epigrafe{Ingeniería de Requisitos del Módulo Backend para Adquisición de Datos en Impresión 3D: Necesidades, Objetivos y Historias de Usuario}{%
+La ingeniería de requisitos constituye una fase esencial del proceso de desarrollo del \textbf{módulo backend para adquisición de datos en impresión 3D}, en la que se identifican, analizan y documentan las necesidades reales de los sistemas que interactuarán con el servicio, los objetivos técnicos y las funcionalidades clave que permitirán resolver las limitaciones de trazabilidad en entornos con recursos limitados. Este epígrafe presenta de manera desagregada los artefactos generados, incluyendo la identificación de los actores involucrados, sus necesidades concretas, los objetivos del sistema y las historias de usuario formalizadas con sus criterios de aceptación, garantizando una implementación alineada con la metodología Extreme Programming (XP) adoptada.
+
+\setcounter{chapter}{6}
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Actores del Sistema}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+En el contexto de la solución backend y siguiendo la metodología XP, se definieron dos roles principales que representan a los usuarios del sistema:
+
+\subsection{Agente de Impresora 3D}
+Es el componente software que se ejecuta en el mismo dispositivo que controla la impresora 3D (como una Raspberry Pi). Su responsabilidad principal es \textbf{recopilar datos del firmware} (temperaturas, estados, posición) y enviarlos periódicamente al backend. Este actor no requiere permisos de consulta, solo de envío de datos autenticado.
+
+\subsection{Cliente de API (Dashboard/Herramienta de Análisis)}
+Corresponde a cualquier sistema externo que consume la API del backend para visualizar o analizar datos. Este rol únicamente accede a:
+\begin{itemize}
+    \item Datos históricos de trabajos de impresión.
+    \item Series temporales de telemetría.
+    \item Metadatos de configuración de impresoras.
+\end{itemize}
+Su objetivo principal es consultar información para generar visualizaciones, reportes o análisis del proceso de fabricación.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Identificación de Necesidades}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+A partir del análisis del proceso actual de monitoreo manual, se identificaron las siguientes necesidades fundamentales que el sistema debe satisfacer:
+
+\begin{enumerate}
+    \item Centralizar la recolección de datos de telemetría provenientes de múltiples impresoras 3D.
+    \item Almacenar los datos de forma estructurada y consistente para su posterior análisis.
+    \item Establecer una trazabilidad completa de cada trabajo de impresión desde inicio hasta fin.
+    \item Eliminar la dependencia de registros manuales y \textit{scripts} aislados.
+    \item Proporcionar un acceso programático y estandarizado a los datos históricos.
+    \item Garantizar la independencia del firmware específico de la impresora (Marlin, Klipper, etc.).
+    \item Implementar mecanismos de validación de la integridad y coherencia de los datos recibidos.
+    \item Asegurar la disponibilidad y confiabilidad del servicio de recolección.
+    \item Facilitar la integración con otras herramientas de visualización y análisis.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Objetivos del Sistema}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Los objetivos del sistema se definieron en correspondencia con las necesidades anteriores:
+
+\begin{enumerate}
+    \item Desarrollar un módulo backend que reciba, valide y almacene datos de telemetría de impresión 3D.
+    \item Exponer una API RESTful bien definida para el envío y consulta de datos.
+    \item Implementar un modelo de datos flexible que permita almacenar información de diferentes firmware y configuraciones.
+    \item Garantizar la trazabilidad completa asociando cada punto de datos a un trabajo de impresión específico.
+    \item Asegurar la escalabilidad del sistema para manejar datos concurrentes de múltiples impresoras.
+    \item Proporcionar mecanismos de seguridad (autenticación) para controlar el acceso al sistema.
+    \item Facilitar el despliegue en diferentes entornos mediante containerización (Docker).
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Funcionalidades Clave del Sistema (Historias de Usuario)}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+A continuación se describen las funcionalidades clave mediante historias de usuario bajo el formato formal de XP:  
+\emph{``Como [rol], quiero [acción] para [objetivo]''}. Cada historia incluye sus criterios de aceptación, que definen las condiciones que deben cumplirse para que la historia se considere completada.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Historias de Usuario del Agente de Impresora 3D}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{description}
+    \item[HU-01: Envío de datos de telemetría]  
+    \begin{quote}
+        \textbf{Como} agente de impresora 3D, \textbf{quiero} enviar periódicamente paquetes de datos de telemetría al backend, \textbf{para} que sean registrados y almacenados de forma estructurada.
+        
+        \textbf{Criterios de Aceptación:}
+        \begin{enumerate}
+            \item El endpoint \texttt{/api/v1/telemetry} acepta peticiones POST con un cuerpo JSON válido.
+            \item Los datos son validados contra un esquema predefinido (ej: \texttt{timestamp}, \texttt{printerId}, \texttt{hotendTemp}).
+            \item Los datos válidos se persisten en la base de datos.
+            \item Se retorna una respuesta HTTP 201 (Created) en éxito, o 400 (Bad Request) con detalles del error.
+        \end{enumerate}
+    \end{quote}
+
+    \item[HU-02: Registro de inicio de trabajo de impresión]  
+    \begin{quote}
+        \textbf{Como} agente de impresora 3D, \textbf{quiero} notificar al backend el inicio de un nuevo trabajo de impresión, \textbf{para} crear un contexto que agrupe todos los datos posteriores.
+        
+        \textbf{Criterios de Aceptación:}
+        \begin{enumerate}
+            \item Existe un endpoint \texttt{POST /api/v1/print-jobs} para iniciar un trabajo.
+            \item El endpoint acepta metadatos básicos: \texttt{filename}, \texttt{estimatedTime}, \texttt{printerId}.
+            \item Se crea un nuevo registro de trabajo de impresión con estado "en progreso".
+            \item Se retorna un identificador único (\texttt{printJobId}) para el trabajo creado.
+        \end{enumerate}
+    \end{quote}
+
+    \item[HU-03: Actualización de estado del trabajo]  
+    \begin{quote}
+        \textbf{Como} agente de impresora 3D, \textbf{quiero} notificar al backend cuando un trabajo de impresión finalice, \textbf{para} actualizar su estado y completar su trazabilidad.
+        
+        \textbf{Criterios de Aceptación:}
+        \begin{enumerate}
+            \item Existe un endpoint \texttt{PATCH /api/v1/print-jobs/{id}} para actualizar el estado.
+            \item Se puede actualizar el estado a "completado", "fallado" o "cancelado".
+            \item Se registra la marca de tiempo de finalización.
+            \item El endpoint requiere autenticación válida.
+        \end{enumerate}
+    \end{quote}
+
+    \item[HU-04: Autenticación para envío de datos]  
+    \begin{quote}
+        \textbf{Como} agente de impresora 3D, \textbf{quiero} autenticarme mediante una API Key, \textbf{para} garantizar que solo los dispositivos autorizados puedan enviar datos.
+        
+        \textbf{Criterios de Aceptación:}
+        \begin{enumerate}
+            \item Todas las peticiones POST a los endpoints de ingesta requieren un header \texttt{X-API-Key} válido.
+            \item Las peticiones sin API Key o con API Key inválida reciben respuesta HTTP 401 (Unauthorized).
+            \item Las API Keys pueden ser revocadas o regeneradas.
+        \end{enumerate}
+    \end{quote}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Historias de Usuario del Cliente de API (Dashboard/Análisis)}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{description}
+    \item[HU-05: Consulta de trabajos de impresión históricos]  
+    \begin{quote}
+        \textbf{Como} desarrollador de un dashboard de análisis, \textbf{quiero} consultar la lista de trabajos de impresión históricos, \textbf{para} mostrar un resumen de la actividad de fabricación.
+        
+        \textbf{Criterios de Aceptación:}
+        \begin{enumerate}
+            \item El endpoint \texttt{GET /api/v1/print-jobs} devuelve una lista paginada de trabajos.
+            \item Se pueden filtrar los resultados por fecha, estado o impresora.
+            \item Cada item de la lista incluye metadatos básicos: ID, nombre de archivo, estado, fechas de inicio/fin.
+            \item La respuesta incluye información de paginación (total, página actual, total de páginas).
+        \end{enumerate}
+    \end{quote}
+
+    \item[HU-06: Obtención de datos de telemetría específicos]  
+    \begin{quote}
+        \textbf{Como} desarrollador de un dashboard de análisis, \textbf{quiero} recuperar todos los puntos de telemetría de un trabajo específico, \textbf{para} visualizar gráficos de evolución de parámetros.
+        
+        \textbf{Criterios de Aceptación:}
+        \begin{enumerate}
+            \item El endpoint \texttt{GET /api/v1/print-jobs/{id}/telemetry} devuelve todos los datos de telemetría de ese trabajo.
+            \item Los datos se pueden filtrar por tipo de medición (ej: solo temperaturas).
+            \item La respuesta está en formato JSON y sigue una estructura consistente.
+            \item Los datos incluyen timestamp y valor para cada punto.
+        \end{enumerate}
+    \end{quote}
+
+    \item[HU-07: Consulta del estado actual de una impresora]  
+    \begin{quote}
+        \textbf{Como} desarrollador de un panel de monitoreo en tiempo real, \textbf{quiero} consultar el último estado de una impresora, \textbf{para} mostrar su estado operativo actual.
+        
+        \textbf{Criterios de Aceptación:}
+        \begin{enumerate}
+            \item Existe un endpoint \texttt{GET /api/v1/printers/{id}/status} que devuelve el último punto de telemetría.
+            \item La respuesta incluye las mediciones más recientes de todos los sensores.
+            \item Se incluye la marca de tiempo de la última actualización.
+            \item Si la impresora no ha reportado datos en un umbral de tiempo (ej: 5 minutos), se indica como "inactiva".
+        \end{enumerate}
+    \end{quote}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Planificación de Iteraciones}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Siguiendo la metodología XP, las historias de usuario se priorizan y planifican en iteraciones cortas. Para el desarrollo inicial del módulo backend, se definieron dos iteraciones principales:
+
+\subsection{Iteración 1: MVP de Ingesta de Datos (Semanas 1-3)}
+\begin{itemize}
+    \item \textbf{Objetivo:} Backend funcional capaz de recibir y almacenar datos de impresión.
+    \item \textbf{Historias incluidas:} HU-01, HU-02, HU-04
+    \item \textbf{Entregable:} API básica para envío y almacenamiento de datos con autenticación.
+\end{itemize}
+
+\subsection{Iteración 2: Consulta y Mejoras (Semanas 4-5)}
+\begin{itemize}
+    \item \textbf{Objetivo:} API completa con endpoints de consulta y mejoras de robustez.
+    \item \textbf{Historias incluidas:} HU-03, HU-05, HU-06, HU-07
+    \item \textbf{Entregable:} Sistema completo con capacidades de consulta histórica y en tiempo real.
+\end{itemize}
+
+Esta planificación iterativa permite desarrollar funcionalidad valiosa de forma incremental, recibir retroalimentación temprana y adaptar el desarrollo según sea necesario, principios fundamentales de la metodología Extreme Programming.
+}

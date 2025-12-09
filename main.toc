@@ -1,0 +1,58 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Introducción}{1}{section*.11}%
+\contentsline {chapter}{Desarrollo}{3}{chapter*.13}%
+\contentsline {section}{Introducción}{3}{section*.14}%
+\contentsline {section}{I. Fundamentos Teóricos y Metodológicos de la Adquisición de Datos en Fabricación Aditiva}{4}{epigrafe.0.1}%
+\contentsline {section}{II. Modelos y Enfoques Teórico-Metodológicos para el Desarrollo de Sistemas Backend de Adquisición de Datos}{5}{epigrafe.0.2}%
+\contentsline {section}{III. Diagnóstico del Estado Actual de la Adquisición de Datos en Procesos de Impresión 3D en Entornos de Recursos Limitados}{6}{epigrafe.0.3}%
+\contentsline {section}{IV. Tecnologías y Herramientas de Desarrollo Seleccionadas para la Implementación del Módulo Backend}{7}{epigrafe.0.4}%
+\contentsline {section}{V. Descripción General de la Solución Propuesta para la Adquisición y Gestión de Datos en Impresión 3D}{8}{epigrafe.0.5}%
+\contentsline {section}{VI. Ingeniería de Requisitos del Módulo Backend para Adquisición de Datos en Impresión 3D: Necesidades, Objetivos y Historias de Usuario}{10}{epigrafe.0.6}%
+\contentsline {section}{\numberline {6.1}Actores del Sistema}{10}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Agente de Impresora 3D}{10}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Cliente de API (Dashboard/Herramienta de Análisis)}{10}{subsection.6.1.2}%
+\contentsline {section}{\numberline {6.2}Identificación de Necesidades}{11}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Objetivos del Sistema}{11}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Funcionalidades Clave del Sistema (Historias de Usuario)}{12}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Historias de Usuario del Agente de Impresora 3D}{12}{subsection.6.4.1}%
+\contentsline {subsection}{\numberline {6.4.2}Historias de Usuario del Cliente de API (Dashboard/Análisis)}{13}{subsection.6.4.2}%
+\contentsline {section}{\numberline {6.5}Planificación de Iteraciones}{14}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Iteración 1: MVP de Ingesta de Datos (Semanas 1-3)}{14}{subsection.6.5.1}%
+\contentsline {subsection}{\numberline {6.5.2}Iteración 2: Consulta y Mejoras (Semanas 4-5)}{15}{subsection.6.5.2}%
+\contentsline {section}{VII. Diseño e Implementación de los Mecanismos de Almacenamiento, Procesamiento y Transmisión de Datos}{15}{epigrafe.6.7}%
+\contentsline {chapter}{\numberline {7}Diseño e Implementación de los Mecanismos de Almacenamiento, Procesamiento y Transmisión de Datos}{16}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Diseño del Mecanismo de Almacenamiento de Datos}{16}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Diseño del Mecanismo de Procesamiento de Datos}{17}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Diseño del Mecanismo de Transmisión de Datos}{17}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Implementación de los Mecanismos y Ejemplos de Código}{18}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Ejemplo 1: Esquema de Datos en Mongoose}{18}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Ejemplo 2: Servicio de Ingesta de Datos}{19}{subsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.4.3}Ejemplo 3: Endpoint REST para Telemetría}{19}{subsection.7.4.3}%
+\contentsline {section}{\numberline {7.5}Interfaces Gráficas de Usuario de la Solución Propuesta}{20}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Flujo General del Sistema}{21}{section.7.6}%
+\contentsline {section}{I. Verificación, Validación y Evaluación de Resultados del Módulo Backend para Adquisición de Datos en Impresión 3D}{21}{epigrafe.7.1}%
+\contentsline {section}{\numberline {8.1}Estrategia de Verificación y Validación}{22}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Mecanismos de Verificación}{22}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Pruebas Unitarias}{22}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}Pruebas de Integración}{23}{subsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.2.3}Pruebas de Sistema}{23}{subsection.8.2.3}%
+\contentsline {section}{\numberline {8.3}Mecanismos de Validación}{23}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Pruebas de Aceptación}{23}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Validación con Datos Reales}{24}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}Evaluación de Requisitos No Funcionales}{24}{subsection.8.3.3}%
+\contentsline {section}{\numberline {8.4}Ejecución de las Pruebas y Procedimientos}{24}{section.8.4}%
+\contentsline {subsection}{\numberline {8.4.1}Entorno de Pruebas}{24}{subsection.8.4.1}%
+\contentsline {subsection}{\numberline {8.4.2}Procedimientos de Ejecución}{24}{subsection.8.4.2}%
+\contentsline {subsection}{\numberline {8.4.3}Herramientas Utilizadas}{25}{subsection.8.4.3}%
+\contentsline {section}{\numberline {8.5}Resultados Obtenidos}{25}{section.8.5}%
+\contentsline {subsection}{\numberline {8.5.1}Resultados de Verificación}{25}{subsection.8.5.1}%
+\contentsline {subsection}{\numberline {8.5.2}Resultados de Validación}{26}{subsection.8.5.2}%
+\contentsline {section}{\numberline {8.6}Evaluación de la Solución Propuesta}{26}{section.8.6}%
+\contentsline {subsection}{\numberline {8.6.1}Cumplimiento de Objetivos}{26}{subsection.8.6.1}%
+\contentsline {subsection}{\numberline {8.6.2}Contribución a la Resolución del Problema Científico}{27}{subsection.8.6.2}%
+\contentsline {subsection}{\numberline {8.6.3}Limitaciones Identificadas}{27}{subsection.8.6.3}%
+\contentsline {subsection}{\numberline {8.6.4}Conclusiones de la Evaluación}{27}{subsection.8.6.4}%
+\contentsline {chapter}{Conclusiones}{28}{section*.24}%
+\contentsline {chapter}{Recomendaciones}{30}{section*.26}%
+\contentsline {chapter}{Anexos}{32}{section*.28}%
+\contentsline {chapter}{Referencias bibliográficas}{33}{section*.30}%
